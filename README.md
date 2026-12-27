@@ -131,3 +131,43 @@ Sensitive credentials are excluded from GitHub.
 - Continuous availability through January 31 is not guaranteed.
 
 
+
+## Feature Status
+
+| Feature | Status |
+|---|---|
+| Live cricket simulation | Implemented, manually verified |
+| Fan and admin authentication | Implemented, manually verified |
+| WebSocket live updates | Implemented, manually verified |
+| Missed-ball replay | Implemented, exact replay verification pending |
+| Over predictions | Implemented, manually verified |
+| Leaderboard | Implemented, manually verified |
+| Chat moderation | Implemented, manually verified |
+| Chat rate limiting | Implemented, manually verified |
+| AI commentary | Implemented, provider rate limits apply |
+| Ask the match | Implemented, partially verified |
+| Offline scorecard | Implemented, manually verified |
+| Automated testing | Included, execution pending |
+
+## AI Usage Log
+
+| AI Tool | Purpose |
+|---|---|
+| Claude AI | Assisted with architecture, code generation and initial documentation |
+| ChatGPT | Assisted with setup, debugging, deployment, manual testing guidance and documentation |
+| Groq API | Runtime AI commentary, match question answering and chat moderation |
+
+The application uses AI-assisted development. Manual feature testing
+and deployment were performed by the project submitter.
+
+
+## Demo Test Login
+
+- Role: Fan
+- Email: demo.fan@example.com
+- Password: KrikbuzzDemo2026!
+
+This account is provided for evaluator testing only.
+Users can also register a new fan account.
+Admin credentials are not published for security reasons.
+
