@@ -1,4 +1,4 @@
-# Architecture
+﻿# Architecture
 
 ```mermaid
 flowchart LR
@@ -84,7 +84,7 @@ bcrypt (cost 12); JWT HS256 with fixed algorithm; role read from the database; s
 - Put leaderboard totals in a Redis sorted set; move AI and moderation to a queue with budgets.
 
 ## Limitations and tradeoffs
-- Tested with 50 local clients only; latency over the internet was not measured.
+- Load testing and internet latency measurements have not been independently verified.
 - One process is simplest, but it is a single point of failure.
 - Without Redis, run exactly one instance. With Redis several instances work and one holds the simulator lock; that path has no automated test.
 - Rate limits for auth and ask are per instance.
@@ -92,3 +92,4 @@ bcrypt (cost 12); JWT HS256 with fixed algorithm; role read from the database; s
 - Cricket rules are simplified: no byes, run-outs, free hits, super overs or bowler limits beyond the rotation.
 - Balls are never deleted, so storage keeps growing.
 - Not built: innings summary, PWA install, push notifications.
+

@@ -1,4 +1,11 @@
-# Krikbuzz Live
+﻿# Krikbuzz Live
+
+## Live Demo
+
+- Live Website: https://krikbuzz-live-eight-kappa.vercel.app/
+- Backend API: https://krikbuzz-live-jobx.onrender.com
+- GitHub: https://github.com/gokulkrish2210/krikbuzz-live
+
 
 A live demo cricket match with a ball every 3 seconds, over predictions, fan chat and an "Ask the match" panel.
 
@@ -41,6 +48,22 @@ See `.env.example`. Required: `DATABASE_URL`, `JWT_SECRET` (32+ characters). Pro
 `npm run migrate` runs `prisma migrate deploy`. The first migration is in `server/prisma/migrations`.
 
 ## Testing
+
+### Testing Status
+
+Manually verified:
+- Fan registration and login
+- Admin simulation controls
+- Live score updates
+- Predictions and leaderboard
+- Chat moderation and rate limiting
+- WebSocket reconnection
+- Offline scorecard
+- Match-related AI questions
+
+Automated testing is pending due to test database DNS connectivity.
+Exact missed-ball replay verification is pending.
+
 Create an empty database, apply the migration to it, then run the tests. **The tests delete all data in it.**
 
 ```bash
@@ -74,17 +97,37 @@ Errors look like `{ "error": "message" }`. Protected routes need `Authorization:
 Messages: `ball` (with increasing `seq`), `commentary` (`forSeq`), `chat`, `leaderboard`, `refresh`, `ready` (replay finished). Send the text `ping` to get `pong`. Leave out `since` for live balls only.
 
 ## Deployment
-**Costs money. Check current prices before creating anything.**
 
-1. Push the repository to GitHub.
-2. Render: New → Blueprint → select the repo (`render.yaml`). It creates an always-on Starter web service and a Basic-256mb PostgreSQL. Render's own article quoted about US$13/month for this pair (July 2026), plus storage at US$0.30/GB.
-3. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `GROQ_API_KEY`, `CORS_ORIGINS`.
-4. Vercel: import the repo, root directory `client`, set `VITE_API_URL=https://<api-host>` and `VITE_WS_URL=wss://<api-host>`, deploy.
-5. Put the Vercel URL into `CORS_ORIGINS` (no trailing slash) and redeploy the API.
-6. Check `/api/health`, sign up, watch balls arrive.
+The application is deployed using free-tier cloud services.
 
-Why not free tiers: Render's free web service sleeps after 15 idle minutes, which stops the simulator. A free serverless database has limited monthly compute, and this app writes to it around the clock.
+### Backend - Render
 
-**Storage:** at one ball per 3 seconds there are about 28,800 balls a day, roughly a million by 31 January. Give the database at least 1-2 GB and watch usage.
+- Runtime: Node.js 24
+- Root directory: server
+- Build command: npm ci
+- Start command: npm start
+- Database: Neon PostgreSQL
+- AI provider: Groq
 
-**AI limits:** that is also up to 28,800 commentary calls a day. Free AI plans will hit their limit, and the app then shows the labelled fallback.
+### Frontend - Vercel
+
+- Framework: Vite
+- Root directory: client
+- Build command: npm run build
+- Output directory: dist
+
+### Environment Configuration
+
+Server environment variables are configured securely in Render.
+Frontend API and WebSocket URLs are configured in Vercel.
+Sensitive credentials are excluded from GitHub.
+
+### Known Limitations
+
+- Free hosting may cause cold-start delays.
+- Continuous simulation is not guaranteed during server inactivity.
+- AI rate limits may trigger fallback commentary.
+- Automated testing is pending due to test database connectivity.
+- Continuous availability through January 31 is not guaranteed.
+
+
