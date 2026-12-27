@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+:root { color-scheme: dark; }
+body { background: #0a1224; color: #fff; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+:focus-visible { outline: 3px solid #4ade80; outline-offset: 2px; }
+
+@utility card { border-radius: 1rem; background: #121d36; border: 1px solid #22304f; padding: 1rem; }
+@utility btn { border-radius: 0.75rem; background: #22c55e; color: #04210f; font-weight: 700; padding: 0.625rem 1rem; cursor: pointer; &:disabled { opacity: 0.5; cursor: not-allowed; } }
+@utility field { width: 100%; border-radius: 0.75rem; background: #0a1224; border: 1px solid #33456b; padding: 0.625rem 0.75rem; color: #fff; }

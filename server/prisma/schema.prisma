@@ -1,0 +1,177 @@
+// Database design. Run `npx prisma migrate deploy` to create these tables.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  FAN
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(FAN)
+  createdAt    DateTime @default(now())
+
+  predictions  Prediction[]
+  scores       PredictionScore[]
+  messages     ChatMessage[]
+  chatAttempts ChatAttempt[]
+}
+
+// One row per match id. lastSeq only ever goes up.
+model Match {
+  id             String @id
+  name           String
+  teamA          String
+  teamB          String
+  lastSeq        Int    @default(0)
+  currentCycleId Int?
+
+  cycles   MatchCycle[]
+  players  Player[]
+  balls    Ball[]
+  messages ChatMessage[]
+  scores   PredictionScore[]
+}
+
+// Every restart of the demo match is a new cycle.
+model MatchCycle {
+  id         Int       @id @default(autoincrement())
+  matchId    String
+  number     Int
+  status     String    @default("LIVE") // LIVE | COMPLETED
+  result     String?
+  inningsNo  Int       @default(1)
+  breakTicks Int       @default(0)
+  startedAt  DateTime  @default(now())
+  endedAt    DateTime?
+
+  match   Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  innings Innings[]
+
+  @@unique([matchId, number])
+}
+
+model Innings {
+  id           Int     @id @default(autoincrement())
+  cycleId      Int
+  number       Int
+  battingTeam  String
+  bowlingTeam  String
+  runs         Int     @default(0)
+  wickets      Int     @default(0)
+  legalBalls   Int     @default(0)
+  oversStarted Int     @default(0)
+  target       Int?
+  completed    Boolean @default(false)
+  strikerId    Int
+  nonStrikerId Int
+  bowlerId     Int
+
+  cycle MatchCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  balls Ball[]
+
+  @@unique([cycleId, number])
+}
+
+model Player {
+  id      Int    @id @default(autoincrement())
+  matchId String
+  team    String
+  name    String
+  order   Int
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, team, order])
+}
+
+model Ball {
+  id               Int      @id @default(autoincrement())
+  matchId          String
+  inningsId        Int
+  seq              Int
+  over             Int // 1-based over number
+  ballInOver       Int // legal balls in this over after this delivery
+  legal            Boolean
+  runsBat          Int
+  extras           Int
+  extraType        String? // wide | noball
+  isWicket         Boolean  @default(false)
+  wicketType       String?
+  strikerId        Int
+  nonStrikerId     Int
+  bowlerId         Int
+  commentary       String?
+  commentarySource String? // ai | template
+  createdAt        DateTime @default(now())
+
+  match   Match   @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  innings Innings @relation(fields: [inningsId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, seq])
+  @@index([inningsId, seq])
+}
+
+model Prediction {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  inningsId Int // identifies match + cycle + innings
+  over      Int
+  bucket    String
+  createdAt DateTime @default(now())
+
+  user  User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score PredictionScore?
+
+  @@unique([userId, inningsId, over])
+  @@index([inningsId, over])
+}
+
+model PredictionScore {
+  id           Int      @id @default(autoincrement())
+  predictionId Int      @unique // a prediction can never be scored twice
+  userId       String
+  matchId      String
+  points       Int
+  actualRuns   Int
+  createdAt    DateTime @default(now())
+
+  prediction Prediction @relation(fields: [predictionId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match      Match      @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, userId])
+}
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  matchId   String
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+
+  match Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, id])
+}
+
+// Used by the rolling rate limit (accepted AND blocked messages count).
+model ChatAttempt {
+  id        Int      @id @default(autoincrement())
+  userId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}

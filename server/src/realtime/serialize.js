@@ -1,0 +1,20 @@
+// The exact JSON shape of a delivery, used by both REST and WebSocket.
+export const ballMessage = (b) => ({
+  type: 'ball',
+  seq: b.seq,
+  matchId: b.matchId,
+  inningsId: b.inningsId,
+  over: b.over,
+  ball: b.ballInOver,
+  legal: b.legal,
+  runs: b.runsBat,
+  extras: b.extras,
+  extraType: b.extraType,
+  wicket: b.isWicket,
+  wicketType: b.wicketType,
+  strikerId: b.strikerId,
+  bowlerId: b.bowlerId,
+  commentary: b.commentary,
+  commentarySource: b.commentarySource,
+  createdAt: b.createdAt,
+});
